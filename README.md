@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VideoFeed — Vertical Scroll
 
-## Getting Started
+Trang web xem video cuộn dọc (kiểu TikTok) xây dựng bằng Next.js App Router, TypeScript và Tailwind CSS.
 
-First, run the development server:
+## Chạy dự án
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Logic Play/Pause khi cuộn trang
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Logic nằm trong `components/video/VideoCard.tsx`, dùng **Intersection Observer API** để theo dõi từng thẻ `<video>`:
 
-## Learn More
+1. Khi component mount, tạo `IntersectionObserver` với `threshold: [0, 0.6, 1]` — tức là callback được gọi khi video hiển thị 0%, 60% hoặc 100% trong viewport.
+2. Nếu video **đang nằm trong viewport** (`isIntersecting`) **và** hiển thị **≥ 60%** diện tích (`intersectionRatio >= 0.6`) → gọi `videoElement.play()`.
+3. Ngược lại (video bị cuộn ra ngoài hoặc chỉ lộ một phần nhỏ) → gọi `videoElement.pause()`.
 
-To learn more about Next.js, take a look at the following resources:
+Nhờ vậy, mỗi lần cuộn sang video mới, video cũ tự dừng và video đang xem tự phát — không cần lắng nghe sự kiện `scroll` thủ công.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Play/Pause bằng tay:** Người dùng click vào video để bật/tắt phát; logic này độc lập với Intersection Observer.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Lưu ý:** Video được đặt `muted` và `playsInline` để trình duyệt cho phép autoplay khi cuộn.
 
-## Deploy on Vercel
+## Cấu trúc chính
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| File | Mô tả |
+|------|-------|
+| `lib/mock-videos.ts` | Dữ liệu video giả |
+| `components/video/VideoFeed.tsx` | Container cuộn dọc (scroll-snap) |
+| `components/video/VideoCard.tsx` | Video player + auto play/pause |
+| `components/video/ActionBar.tsx` | Nút Tim, Bình luận, Chia sẻ |
+| `components/navigation/MainNav.tsx` | Sidebar (PC) / Bottom nav (mobile) |
